@@ -49,7 +49,7 @@ export function parseBirthday(raw: unknown): string | null {
   // Numeric serial from Excel
   if (typeof raw === 'number') {
     // If it's a 4-digit number like 1995 or 2000, it's just a year or invalid as full birthday
-    if (raw > 59 && raw < 100000) {
+    if (raw >= 10000 && raw < 100000) {
       const d = excelSerialToDate(raw);
       if (d) {
         const y = d.getFullYear();
@@ -64,9 +64,9 @@ export function parseBirthday(raw: unknown): string | null {
   if (!str) return null;
 
   // If numeric string like "35065"
-  if (/^\d{4,5}$/.test(str)) {
+  if (/^\d{5}$/.test(str)) {
     const num = Number(str);
-    if (num > 59 && num < 100000) {
+    if (num >= 10000) {
       const d = excelSerialToDate(num);
       if (d) {
         const y = d.getFullYear();

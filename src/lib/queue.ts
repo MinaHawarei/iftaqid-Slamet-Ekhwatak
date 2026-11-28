@@ -107,3 +107,36 @@ export function filterContacts(contacts: Contact[], query: string): Contact[] {
   });
 }
 
+
+function isSameLocalDay(a: number, b: number): boolean {
+  const da = new Date(a);
+  const db = new Date(b);
+  return (
+    da.getFullYear() === db.getFullYear() &&
+    da.getMonth() === db.getMonth() &&
+    da.getDate() === db.getDate()
+  );
+}
+
+/**
+ * Next contact to visit after `currentId`.
+ * A contact that was just visited jumps to the end of the sorted queue, so
+ * "the one after it" would be nothing. In that case the next one is the head
+ * of the queue (first contact that is not the current one).
+ */
+export function getNextContactId(
+  contacts: Contact[],
+  currentId: string | null,
+  now: number = Date.now()
+): string | null {
+  const sorted = sortQueue(contacts);
+  const idx = sorted.findIndex((c) => c.id === currentId);
+  if (idx < 0) return null;
+  const current = sorted[idx];
+  const justVisited = current.lastContactAt !== null && isSameLocalDay(current.lastContactAt, now);
+  if (justVisited) {
+    const head = sorted.find((c) => c.id !== currentId);
+    return head ? head.id : null;
+  }
+  return idx < sorted.length - 1 ? sorted[idx + 1].id : null;
+}

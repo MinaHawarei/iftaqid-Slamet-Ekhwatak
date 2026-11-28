@@ -53,12 +53,13 @@ export function parseExcelData(
   const data = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
     header: 1,
     defval: '',
-    blankrows: false
+    blankrows: true
   });
 
   const parsedRows: ParsedContactRow[] = [];
   const errors: ImportRowError[] = [];
 
+  let blankRowCount = 0;
   // Row 1 (index 0) is header -> ignore completely
   for (let r = 1; r < data.length; r++) {
     const row = data[r] || [];
@@ -68,7 +69,10 @@ export function parseExcelData(
     const isRowEmpty = row.every(
       (cell) => cell === null || cell === undefined || String(cell).trim() === ''
     );
-    if (isRowEmpty) continue;
+    if (isRowEmpty) {
+      blankRowCount++;
+      continue;
+    }
 
     // Column B (index 1) = Name
     const rawName = row[1];
@@ -149,7 +153,7 @@ export function parseExcelData(
 
   return {
     fileName,
-    totalRows: Math.max(0, data.length - 1),
+    totalRows: Math.max(0, data.length - 1 - blankRowCount),
     rows: parsedRows,
     errors
   };
@@ -179,13 +183,23 @@ export function mergeContacts(
   let updatedCount = 0;
 
   for (const row of parsedRows) {
-    const primaryPhone = row.phones[0];
-    const existing = contactsMap.get(primaryPhone);
+    // Match on the primary phone first, then on any phone the contact already has
+    let primaryPhone = row.phones[0];
+    let existing = contactsMap.get(primaryPhone);
+    if (!existing) {
+      for (const c of contactsMap.values()) {
+        if (c.phones.some((p) => row.phones.includes(normalizePhone(p) || p))) {
+          existing = c;
+          primaryPhone = c.id;
+          break;
+        }
+      }
+    }
 
     if (existing) {
       // Update contact: merge phones, update name and birthday, union sources, preserve lastContactAt!
       const mergedPhones = [primaryPhone];
-      for (const p of row.phones.slice(1)) {
+      for (const p of row.phones) {
         if (!mergedPhones.includes(p)) {
           mergedPhones.push(p);
         }

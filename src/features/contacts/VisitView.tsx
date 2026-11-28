@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
 import { CakeIcon, CopyIcon, PhoneIcon, WaIcon } from '../../components/Icons';
-import { formatRelativeLastContact, sortQueue } from '../../lib/queue';
+import { formatRelativeLastContact, getNextContactId, sortQueue } from '../../lib/queue';
 import { formatBirthdayDisplay, isUpcomingBirthday } from '../../lib/birthday';
 import { isMobileDevice } from '../../lib/device';
 
@@ -35,7 +35,7 @@ export const VisitView: React.FC<VisitViewProps> = () => {
 
   const sorted = sortQueue(contacts);
   const currentIndex = sorted.findIndex((c) => c.id === contact.id);
-  const hasNext = currentIndex >= 0 && currentIndex < sorted.length - 1;
+  const hasNext = getNextContactId(contacts, contact.id) !== null;
   const hasPrev = currentIndex > 0;
 
   const bdayInfo = isUpcomingBirthday(contact.birthday);
@@ -74,7 +74,8 @@ export const VisitView: React.FC<VisitViewProps> = () => {
       manualUpdateContactDate(contact.id, null);
       showToast('تمت إزالة تاريخ آخر تواصل');
     } else {
-      const ts = new Date(customDateVal).getTime();
+      const [y, m, d] = customDateVal.split('-').map(Number);
+      const ts = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0).getTime();
       if (!isNaN(ts)) {
         manualUpdateContactDate(contact.id, ts);
         showToast('تم تحديث تاريخ الافتقاد');

@@ -14,7 +14,7 @@ import { normalizePhone } from '../lib/phone';
 import { Verse, VERSES } from '../data/verses';
 import { mergeBackupWithState } from '../lib/backup';
 import { mergeContacts, parseExcelData, removeFileFromContacts } from '../lib/excel';
-import { sortQueue } from '../lib/queue';
+import { getNextContactId, sortQueue } from '../lib/queue';
 
 export interface TabVerses {
   random: Verse | null;
@@ -274,13 +274,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   goToNextInQueue: () => {
-    const sorted = sortQueue(get().contacts);
-    const currId = get().activeContactId;
-    const idx = sorted.findIndex((c) => c.id === currId);
-    if (idx >= 0 && idx < sorted.length - 1) {
-      const nextContact = sorted[idx + 1];
-      get().openVisit(nextContact.id);
-    }
+    const nextId = getNextContactId(get().contacts, get().activeContactId);
+    if (nextId) get().openVisit(nextId);
   },
 
   goToPreviousInQueue: () => {
