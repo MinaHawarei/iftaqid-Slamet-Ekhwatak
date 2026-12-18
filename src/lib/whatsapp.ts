@@ -11,7 +11,7 @@ export const DEFAULT_GREETING = 'يسوع بيقولك انهارده';
 export function getVerseReference(v: Verse): string {
   if (v.ref !== undefined) return v.ref;
   if (v.b && v.c !== undefined && v.v !== undefined) {
-    return `${v.b} ${v.c}:${v.v}`;
+    return `${v.b} ${v.v}:${v.c}`;
   }
   return '';
 }
